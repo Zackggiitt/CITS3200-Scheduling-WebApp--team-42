@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Facilitator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='facilitator_profile.css') }}">
+</head>
+<body class="profile-page">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        {% if current_user and current_user.role.value in ['Unit_Coordinator', 'admin'] %}
+            <a href="{{ url_for('unitcoordinator.dashboard') }}" class="back-button">Back to Dashboard</a>
+        {% else %}
+            <a href="{{ url_for('facilitator.dashboard') }}" class="back-button">Back to Dashboard</a>
+        {% endif %}
+        <div class="profile-header-right">
+            <h1 class="profile-title">
+                <span class="material-icons">person</span>
+                Profile
+            </h1>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="profile-container">
+        <!-- Account Information Card -->
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <h1 class="profile-card-title">Account Information</h1>
+                <div class="profile-actions">
+                    {% if current_user.role.value == 'facilitator' and current_user.id == user.id %}
+                    <a href="{{ url_for('facilitator.edit_profile') }}" class="edit-profile-btn">
+                        <span class="material-icons">edit</span>
+                        Edit Profile
+                    </a>
+                    {% endif %}
+                    
+                    {% if current_user.role.value in ['Unit_Coordinator', 'admin'] and facilitator_info.current_units %}
+                    <!-- UC can edit facilitator's availability and skills for their units -->
+                    {% set first_unit = facilitator_info.current_units[0] %}
+                    <a href="{{ url_for('unitcoordinator.edit_facilitator_view', unit_id=first_unit['id'], email=user.email) }}" class="edit-profile-btn" style="background-color: #2196F3; padding: 6px 12px; font-size: 13px;">
+                        <span class="material-icons" style="font-size: 16px;">calendar_today</span>
+                        Edit Availability & Skills
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <div class="profile-avatar">
+                    <span class="material-icons">account_circle</span>
+                </div>
+                
+                <div class="profile-info">
+                    <!-- Left Column -->
+                    <div>
+                        <div class="info-group">
+                            <div class="info-label">First Name</div>
+                            <div class="info-value">{{ user.first_name or 'N/A' }}</div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Email</div>
+                            <div class="info-value">{{ user.email }}</div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Staff Number</div>
+                            <div class="info-value">{{ user.staff_number or 'N/A' }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <div class="info-group">
+                            <div class="info-label">Last Name</div>
+                            <div class="info-value">{{ user.last_name or 'N/A' }}</div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Phone Number</div>
+                            <div class="info-value">{{ user.phone_number or 'N/A' }}</div>
+                        </div>
+
+                        <div class="info-group">
+                            <div class="info-label">Role</div>
+                            <div class="info-value">
+                                <span class="role-badge">Lab Facilitator</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Facilitator Information Card -->
+        <div class="profile-card">
+            <div class="profile-card-header">
+                <h1 class="profile-card-title">Facilitator Information</h1>
+            </div>
+
+            <!-- Current Units Section --->
+            <div class="facilitator-section">
+                <h2 class="facilitator-section-title">Current Units</h2>
+                <div class="current-units-container">
+                    {% if facilitator_info.current_units %}
+                        <div class="units-grid">
+                            {% for unit in facilitator_info.current_units %}
+                                <div class="unit-card current">
+                                    <div class="unit-header">
+                                        <h3 class="unit-code">{{ unit.code }}</h3>
+                                        <span class="unit-status current">Current</span>
+                                    </div>
+                                    <div class="unit-name">{{ unit.name }}</div>
+                                    <div class="unit-details">
+                                        <div class="metric-row">
+                                            <span class="metric">Sessions Completed: {{ unit.completed_sessions }}</span>
+                                            </br>
+                                            <span class="metric">Hours Completed: {{ unit.total_hours }}h</span>
+                                            </br>
+                                            <span class="metric">Average per Week: {{ unit.avg_hours_per_week }}h/week</span>
+                                        </div>
+
+                                        {% if unit.session_types %}
+                                            <div class="session-types">
+                                                <div class="session-types-label">Session Types:</div>
+                                                <div class="session-tags">
+                                                    {% for session_type in unit.session_types %}
+                                                        <span class="session-tag">{{ session_type }}</span>
+                                                    {% endfor %}
+                                                
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="completion-info">
+                                            <div class="completion-dates">
+                                                Active: {{ unit.start_date.strftime('%d/%m/%Y') if unit.start_date else 'N/A' }}
+                                                {% if unit.end_date %}- {{ unit.end_date.strftime('%d/%m/%Y') }}{% endif %}
+                                            </div>
+                                            <div class="semester-info">{{ unit.semester }}, {{ unit.year }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="no-units-state">
+                            <span class="material-icons">event</span>
+                            <p>No current units assigned</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Past Units Section -->
+            <div class="facilitator-section">
+                <h2 class="facilitator-section-title">Past Units</h2>
+                {% if facilitator_info.past_units %}
+                    <div class="units-grid">
+                        {% for unit in facilitator_info.past_units %}
+                            <div class="unit-card past">
+                                <div class="unit-header">
+                                    <h3 class="unit-code">{{ unit.code }}</h3>
+                                    <span class="unit-status completed">
+                                        <span class="material-icons">check_circle</span>
+                                        Completed
+                                    </span>
+                                </div>
+                                <div class="unit-name">{{ unit.name }}</div>
+                                
+                                <div class="unit-details">
+                                    <div class="metric-row">
+                                        <span class="metric">Sessions Completed: {{ unit.completed_sessions }}</span>
+                                    </br>
+                                        <span class="metric">Total Hours: {{ unit.total_hours }}h</span>
+                                    </br>
+                                        <span class="metric">Average per Week: {{ unit.avg_hours_per_week }}h/week</span>
+                                    </div>
+                                    
+                                    {% if unit.session_types %}
+                                        <div class="session-types">
+                                            <div class="session-types-label">Session Types:</div>
+                                            <div class="session-tags">
+                                                {% for session_type in unit.session_types %}
+                                                    <span class="session-tag">{{ session_type }}</span>
+                                                {% endfor %}
+                                                
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div class="completion-info">
+                                        {% if unit.end_date %}
+                                            <div class="completion-dates">
+                                                Completed: {{ unit.start_date.strftime('%d/%m/%Y') if unit.start_date else 'N/A' }} - {{ unit.end_date.strftime('%d/%m/%Y') }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="semester-info">{{ unit.semester }}, {{ unit.year }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-units-state">
+                        <span class="material-icons">history</span>
+                        <p>No past units</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Career Summary Section -->
+            <div class="facilitator-section">
+                <h2 class="facilitator-section-title">Career Summary</h2>
+                <p class="facilitator-section-subtext">Metrics are calculated across all units (both active and past units).</p>
+                <div class="career-summary">
+                    <div class="career-metric">
+                        <div class="metric-number">{{ facilitator_info.career_summary.total_units }}</div>
+                        <div class="metric-label">Total Units</div>
+                    </div>
+                    <div class="career-metric">
+                        <div class="metric-number">{{ facilitator_info.career_summary.sessions_facilitated }}</div>
+                        <div class="metric-label">Sessions Facilitated</div>
+                    </div>
+                    <div class="career-metric">
+                        <div class="metric-number">{{ facilitator_info.career_summary.total_hours }}</div>
+                        <div class="metric-label">Total Hours</div>
+                    </div>
+                    <div class="career-metric">
+                        <div class="metric-number">{{ facilitator_info.career_summary.years_experience }}</div>
+                        <div class="metric-label">Years Experience</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
